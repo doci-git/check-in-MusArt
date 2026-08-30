@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MusArt - Check-in System</title>
+    <link rel="stylesheet" href="style.css?v=3.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Circular,-apple-system,BlinkMacSystemFont,Roboto,Helvetica Neue,sans-serif&display=swap"
+      rel="stylesheet"
+    />
+     <link rel="icon" type="image/x-icon" href="N0-key.ico">
+    <!-- Aggiungi questi script nell'head di index.html -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="common.js?v=3.0"></script>
+    <!-- Using FormSubmit for email delivery: no backend required -->
+  </head>
+
+  <body>
+    <div id="expiredOverlay" class="expired-overlay hidden">
+      <i
+        class="fas fa-shield-alt"
+        style="font-size: 4rem; margin-bottom: 20px; color: #ff5a5f"
+      ></i>
+      <h2>Access Expired</h2>
+      <p>The security session has expired. Access has been disabled.</p>
+      <p>404 error</p>
+
+      <a
+        class="btn btn-whatsapp"
+        href="https://api.whatsapp.com/send?phone=+393898883634&text=Hi, I need assistance "
+      >
+        <i class="fab fa-whatsapp"></i> Need Assistance
+      </a>
+      <!-- <button id="toggleAdmin" class="admin-toggle" style="bottom:0px; position: absolute; left: 0px;">⚙️</button> -->
+    </div>
+
+    <div class="container"  id="test2">
+      <div class="card fade-in">
+        <div class="header">
+          <h1 class="logo">MusArt</h1>
+          <!-- <div class="subtitle">Check-in Information</div> -->
+        </div>
+        <!-- <div class="card-title">
+          <i class="fas fa-door-open"></i>
+          Virtual Keys
+        </div> -->
+
+        <div class="video-container">
+          <video style="height: 400px; object-fit: cover;"   controls onloadstart="this.volume=0.5">
+            <source src="check-in42.mp4" type="video/mp4"  />
+            Your browser does not support the video tag.
+          </video>
+          <!-- <img src="key.png" alt="" class="video"> -->
+        </div>
+
+        <!-- Door access removed from index; controls moved to thanks.html -->
+      </div>
+      </div>
+
+      
+
+      <!-- Popups -->
+      <!-- Door popups moved to thanks.html -->
+
+      
+
+      <!-- Guest Documents form -->
+      <div class="card fade-in" id="guestDocsCard">
+        <div class="header collapsible-header" id="guestDocsHeader" role="button" tabindex="0" aria-expanded="false">
+          <h2 class="logo" style="margin-top:0">Complete Check-in</h2>
+          <span class="collapse-toggle" aria-hidden="true"><i id="guestDocsArrow" class="fas fa-chevron-down" style="color: red;"></i></span>
+        </div>
+        <div id="guestDocsCollapse" class="collapse-content" style="display:none;">
+        <form id="guestDocsForm" class="auth-form" autocomplete="on" action="https://formsubmit.co/docimusa@gmail.com" method="POST" enctype="multipart/form-data">
+          <div class="input-group">
+            <label for="guestCount">How many guests?</label>
+            <select id="guestCount" name="guestCount">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <div id="docProgress" class="doc-progress" aria-live="polite"></div>
+
+          <!-- FormSubmit special fields -->
+          <input type="hidden" name="_subject" value="Guest Documents Upload" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <!-- Optional: after submit redirect URL -->
+          <input type="hidden" name="_next" value="http://127.0.0.1:5501//thanks.html" />
+          <input type="hidden" name="guest_count_value" id="guest_count_value" value="1" />
+
+          <div id="docsContainer" class="doc-grid" aria-live="polite"></div>
+
+          <div class="form-actions" style="margin-top:16px; display:flex; gap:12px; justify-content:flex-end;">
+            <button type="submit" class="btn">
+              <i class="fas fa-upload"></i> Upload Documents
+            </button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+        <p style="margin-top:10px; color:var(--text-secondary); font-size:0.95rem;">
+          Please upload a clear photo (front) of the ID/passport for each guest.
+        </p>
+        </div>
+      </div>
+
+      <div class="card important fade-in" id="important">
+        <h3>
+          <i class="fas fa-exclamation-circle"></i> IMPORTANT
+        </h3>
+        <p>
+         Before sending the access code, according to Italian law, I must
+          register all guests on the official tourist portal. Please send me
+          photos of everyone's passports via Airbnb/Booking messaging or
+          WhatsApp. <br>
+          Please complette check in
+        </p>
+      </div>
+      <br />
+      <div class="">
+        <div class="contact-section">
+          <h3>Need Assistance?</h3>
+          <p>Contact us directly for support</p>
+          <a
+            class="contact-btn"
+            href="https://api.whatsapp.com/send?phone=+393898883634&text=Hi, I need assistance with my check-in"
+          >
+            <i class="fab fa-whatsapp"></i>
+          </a>
+        </div>
+      </div>
+<!-- 
+      <div style="text-align: center; margin: 20px 0">
+        <a href="#wifi-popup" class="btn btn-secondary">
+          <i class="fas fa-wifi"></i> Wi-Fi / Indications
+        </a>
+      </div>
+
+      <div id="wifi-popup" class="wifi-popup">
+        <div class="wifi-popup-content">
+          <a href="#" class="wifi-popup-close">&times;</a>
+          <h3>Wi-Fi / Indications</h3>
+          <p>
+            If you don't have mobile internet when you arrive for opening the door, you can still
+            connect to our Wi-Fi standing in front door.
+          </p>
+
+          <div class="wifi-info">
+                      <strong>Network Name:</strong>
+            <span id="wifiSsid">Vodafone-E45457264</span>
+            
+            <br />
+            <strong>Password:</strong>
+            <span id="wifiPassword">JxPdn3db7C2nPGnc</span>
+            <button class="btn btn-secondary btn-small" onclick="navigator.clipboard.writeText(document.getElementById('wifiPassword').textContent.trim()).then(()=>{ if(window.showNotification) showNotification('Wi‑Fi password copied'); }).catch(()=>{ /* no-op */ });">
+              <i class="fas fa-copy"></i> Copy Password
+            </button>
+          </div>
+           <div class="wifi-info">
+            <strong>Indications:</strong>
+           click on pin to open google maps Indications
+            <br/><br>
+            <a href="https://maps.app.goo.gl/ewJ6dGh3HXpaPmBF8"><i class="fa-solid fa-location-dot" style="color: #ff5a5f; font-size:2rem;"></i></a>
+          </div>
+            
+          </div>
+        </div> -->
+      <!-- </div> -->
+
+      <footer class="footer">
+        <p>© 2025 N0-key - All rights reserved</p>
+        <a href="admin.html" class="admin-toggle">⚙️</a>
+      </footer>
+      <!-- 
+      
+      <div id="adminArea" class="admin-area">
+        <div id="adminLogin">
+          <h3>Admin Login</h3>
+          <div class="input-group">
+            <input
+              type="password"
+              id="adminPass"
+              placeholder="Admin Password"
+            />
+          </div>
+          <button id="btnAdminLogin" class="btn">Login</button>
+        </div>
+
+        <div id="adminPanel" class="admin-panel" style="display: none">
+          <div class="admin-section">
+            <h3>Secret Code Management</h3>
+            <p>
+              Current code: <strong><span id="currentCode"></span></strong>
+            </p>
+            <p>
+              Code version:
+              <strong><span id="currentCodeVersion"></span></strong>
+            </p>
+            <div class="input-group">
+              <input type="text" id="newCode" placeholder="New Code" />
+            </div>
+            <button id="btnCodeUpdate" class="btn">Update Code</button>
+          </div>
+
+          <div class="admin-section">
+            <h3>System Settings</h3>
+            <p>
+              Current max clicks:
+              <strong><span id="currentMaxClicks"></span></strong>
+            </p>
+            <div class="input-group">
+              <input
+                type="number"
+                id="newMaxClicks"
+                placeholder="New max clicks"
+                min="1"
+              />
+            </div>
+
+            <p>
+              Current time limit (minutes):
+              <strong><span id="currentTimeLimit"></span></strong>
+            </p>
+            <div class="input-group">
+              <input
+                type="number"
+                id="newTimeLimit"
+                placeholder="New time limit (minutes)"
+                min="1"
+              />
+            </div>
+
+            <button id="btnSettingsUpdate" class="btn">Update Settings</button>
+          </div> -->
+
+      <!-- 
+            buttoni extra-->
+      <!-- <div class="admin-section">
+            <h3>Gestione Porte Extra</h3>
+            <div>
+              <input type="checkbox" id="extraDoor1Visible" /> Mostra Extra Door
+              1
+            </div>
+            <div>
+              <input type="checkbox" id="extraDoor2Visible" /> Mostra Extra Door
+              2
+            </div>
+            <br />
+            <button id="btnExtraDoorsVisibility" class="btn">
+              Applica Visibilit
+            </button>
+          </div> -->
+
+      <!-- Nuova sezione per orario di check-in -->
+      <!-- 
+          <div class="admin-section">
+            <h3><i class="fas fa-clock"></i> Check-in Time Settings</h3>
+            <p>
+              Current check-in time range:
+              <strong
+                ><span id="currentCheckinStartTime">14:00</span> -
+                <span id="currentCheckinEndTime">22:00</span></strong
+              >
+            </p>
+
+            <div class="time-range-inputs">
+              <div class="input-group">
+                <label for="checkinStartTime">Check-in start time:</label>
+                <input type="time" id="checkinStartTime" value="14:00" />
+              </div>
+
+              <div class="input-group">
+                <label for="checkinEndTime">Check-in end time:</label>
+                <input type="time" id="checkinEndTime" value="22:00" />
+              </div>
+
+              <div id="timeRangeError" class="admin-notification">
+                <p>
+                  <i class="fas fa-exclamation-circle"></i> End time must be
+                  after start time
+                </p>
+              </div>
+
+              <button id="btnUpdateCheckinTime" class="btn">
+                Update Check-in Time
+              </button>
+            </div>
+          </div> -->
+
+      <!-- <div class="admin-section">
+            <p>
+              <i class="fas fa-exclamation-circle"></i> deactivate range time
+              giving access at any time
+            </p>
+            <button
+              id="btnToggleCheckinTime"
+              class="btn"
+              style="margin-top: 10px"
+            >
+              Toggle Check-in Time
+            </button>
+          </div>
+        </div> 
+      </div>-->
+    </div>
+
+    <script src="app.js?v=3.0"></script>
+    <script>
+      // Guest documents dynamic inputs + previews (client-side only)
+      (function(){
+
+        function renderDocInputs(count){
+          const c = document.getElementById('docsContainer');
+          if(!c) return;
+          c.innerHTML = '';
+          for(let i=1;i<=count;i++){
+            const wrap = document.createElement('div');
+            wrap.className = 'doc-item';
+            wrap.innerHTML = `
+              <label class="doc-label">Guest ${i} - Document</label>
+              <input class="doc-file" type="file" name="doc_${i}" id="doc_${i}" accept="image/*,application/pdf" capture="environment" required />
+              <div class="doc-preview" id="doc_prev_${i}"></div>
+            `;
+            c.appendChild(wrap);
+          }
+        }
+
+        function setupPreviews(){
+          const container = document.getElementById('docsContainer');
+          if(!container) return;
+          container.addEventListener('change', function(ev){
+            const input = ev.target;
+            if(!(input && input.classList.contains('doc-file'))) return;
+            const idx = input.id.replace('doc_','');
+            const prev = document.getElementById('doc_prev_'+idx);
+            if(!prev) return;
+            prev.innerHTML = '';
+            const file = input.files && input.files[0];
+            if(!file) return;
+            if(file.type.startsWith('image/')){
+              const img = document.createElement('img');
+              img.alt = 'preview';
+              img.className = 'doc-thumb';
+              img.src = URL.createObjectURL(file);
+              prev.appendChild(img);
+            } else {
+              const span = document.createElement('span');
+              span.textContent = file.name;
+              prev.appendChild(span);
+            }
+          });
+        }
+
+        // Enhanced UX helpers
+        function validateFileUX(file){
+          const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+          const ACCEPTED = ['image/jpeg','image/png','image/webp','application/pdf'];
+          if(!file) return {ok:false, msg:'No file selected'};
+          if(!ACCEPTED.includes(file.type) && !file.type.startsWith('image/')){
+            return {ok:false, msg:'Invalid type. Use JPG/PNG/PDF.'};
+          }
+          if(file.size > MAX_SIZE){
+            return {ok:false, msg:'File too large. Max 10MB.'};
+          }
+          return {ok:true};
+        }
+
+        function clearPreviewUX(idx){
+          const prev = document.getElementById('doc_prev_'+idx);
+          const err = document.getElementById('doc_err_'+idx);
+          const st = document.getElementById('doc_status_'+idx);
+          const rm = document.querySelector(`.doc-remove[data-i="${idx}"]`);
+          if(prev) prev.innerHTML = '';
+          if(err) err.textContent = '';
+          if(st){ st.textContent = 'Not uploaded'; st.classList.remove('ready'); }
+          if(rm) rm.disabled = true;
+          updateProgressUX();
+        }
+
+        function showPreviewUX(idx, file){
+          const prev = document.getElementById('doc_prev_'+idx);
+          const err = document.getElementById('doc_err_'+idx);
+          const st = document.getElementById('doc_status_'+idx);
+          const rm = document.querySelector(`.doc-remove[data-i="${idx}"]`);
+          if(!prev) return;
+          prev.innerHTML='';
+          if(!file){ clearPreviewUX(idx); return; }
+          const v = validateFileUX(file);
+          if(!v.ok){ if(err) err.textContent = v.msg; clearPreviewUX(idx); return; }
+          if(err) err.textContent = '';
+          if(file.type.startsWith('image/')){
+            const img = document.createElement('img');
+            img.alt = 'preview';
+            img.className = 'doc-thumb';
+            img.src = URL.createObjectURL(file);
+            prev.appendChild(img);
+          } else {
+            const span = document.createElement('span');
+            span.textContent = file.name;
+            prev.appendChild(span);
+          }
+          if(st){ st.textContent = 'Ready'; st.classList.add('ready'); }
+          if(rm) rm.disabled = false;
+          updateProgressUX();
+        }
+
+        function updateProgressUX(){
+          const form = document.getElementById('guestDocsForm');
+          const progress = document.getElementById('docProgress');
+          if(!form || !progress) return;
+          const inputs = form.querySelectorAll('.doc-file');
+          let ok = 0;
+          inputs.forEach(i=>{ if(i.files && i.files.length>0) ok++; });
+          progress.textContent = `${ok}/${inputs.length} documents ready`;
+          const submitBtn = form.querySelector('button[type="submit"]');
+          if(submitBtn) submitBtn.disabled = ok !== inputs.length;
+        }
+
+        function newRenderDocInputs(count){
+          const c = document.getElementById('docsContainer');
+          if(!c) return;
+          c.innerHTML = '';
+          for(let i=1;i<=count;i++){
+            const wrap = document.createElement('fieldset');
+            wrap.className = 'doc-item';
+            wrap.setAttribute('aria-labelledby', 'doc_title_'+i);
+            wrap.innerHTML = `
+              <div class="doc-header">
+                <div class="doc-title" id="doc_title_${i}">Guest ${i}</div>
+                <div class="doc-status" id="doc_status_${i}">Not uploaded</div>
+              </div>
+              <div class="doc-row">
+                <div class="doc-col">
+                  <label for="guest_${i}_name">Name (optional)</label>
+                  <input type="text" name="guest_${i}_name" id="guest_${i}_name" placeholder="Guest name" />
+                </div>
+                <div class="doc-col">
+                  <label for="doc_${i}">Document</label>
+                  <div class="dropzone" id="drop_${i}" tabindex="0" aria-describedby="doc_help_${i}">
+                    <input class="doc-file" type="file" name="doc_${i}" id="doc_${i}" accept="image/*,application/pdf" capture="environment" required hidden />
+                    <span class="drop-hint"><i class="fas fa-camera"></i> Tap to take a photo or drop file</span>
+                  </div>
+                  <div class="doc-preview" id="doc_prev_${i}"></div>
+                  <div class="doc-actions">
+                    <button type="button" class="btn btn-secondary btn-small doc-change" data-i="${i}"><i class="fas fa-folder-open"></i> Choose</button>
+                    <button type="button" class="btn btn-secondary btn-small doc-remove" data-i="${i}" disabled><i class="fas fa-times"></i> Remove</button>
+                  </div>
+                  <small class="help-text" id="doc_help_${i}">Accepted: JPG, PNG, PDF — Max 10MB.</small>
+                  <div class="error-text" id="doc_err_${i}" aria-live="polite"></div>
+                </div>
+              </div>`;
+            c.appendChild(wrap);
+          }
+          updateProgressUX();
+        }
+
+        function newSetupPreviews(){
+          const container = document.getElementById('docsContainer');
+          if(!container) return;
+          container.addEventListener('change', function(ev){
+            const input = ev.target;
+            if(!(input && input.classList.contains('doc-file'))) return;
+            const idx = input.id.replace('doc_','');
+            showPreviewUX(idx, input.files && input.files[0]);
+          });
+          container.addEventListener('click', function(ev){
+            const t = ev.target.closest('button');
+            if(t && t.classList.contains('doc-change')){
+              const i = t.getAttribute('data-i');
+              document.getElementById('doc_'+i).click();
+            }
+            if(t && t.classList.contains('doc-remove')){
+              const i = t.getAttribute('data-i');
+              const inp = document.getElementById('doc_'+i);
+              if(inp){ inp.value = ''; }
+              clearPreviewUX(i);
+            }
+            const dz = ev.target.closest('.dropzone');
+            if(dz){ const i = dz.id.replace('drop_',''); document.getElementById('doc_'+i).click(); }
+          });
+          ['dragenter','dragover'].forEach(evt=>{
+            container.addEventListener(evt, e=>{ const dz=e.target.closest('.dropzone'); if(dz){ e.preventDefault(); dz.classList.add('drag'); }});
+          });
+          ['dragleave','drop'].forEach(evt=>{
+            container.addEventListener(evt, e=>{ const dz=e.target.closest('.dropzone'); if(dz){ dz.classList.remove('drag'); }});
+          });
+          container.addEventListener('drop', function(e){
+            const dz = e.target.closest('.dropzone');
+            if(!dz) return; e.preventDefault();
+            const i = dz.id.replace('drop_','');
+            const files = e.dataTransfer && e.dataTransfer.files;
+            const file = files && files[0];
+            const inp = document.getElementById('doc_'+i);
+            if(inp){ const dt = new DataTransfer(); if(file) dt.items.add(file); inp.files = dt.files; showPreviewUX(i, file); }
+          });
+        }
+
+        function initForm(){
+          const select = document.getElementById('guestCount');
+          const form = document.getElementById('guestDocsForm');
+          const countHidden = document.getElementById('guest_count_value');
+          if(!select || !form) return;
+
+          // Hide the Guest Documents card when coming back from thanks.html
+          try {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('hideDocs')) {
+              const card = document.getElementById('guestDocsCard');
+              if (card) card.style.display = 'none';
+              return; // skip wiring if hidden
+            }
+          } catch(e) { /* no-op */ }
+          newRenderDocInputs(parseInt(select.value,10)||1);
+          newSetupPreviews();
+          select.addEventListener('change', ()=>{
+            newRenderDocInputs(parseInt(select.value,10)||1);
+            if(countHidden) countHidden.value = select.value;
+          });
+          form.addEventListener('reset', function(){
+            setTimeout(()=>newRenderDocInputs(parseInt(select.value,10)||1), 0);
+          });
+          form.addEventListener('submit', function(e){
+            if(!form.reportValidity()) { e.preventDefault(); return; }
+            if(countHidden) countHidden.value = select.value;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if(submitBtn){ submitBtn.disabled = true; submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...'; }
+            // allow normal submission to FormSubmit.co (no preventDefault)
+          });
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+          // Collapsible behavior for Guest Documents
+          const header = document.getElementById('guestDocsHeader');
+          const collapse = document.getElementById('guestDocsCollapse');
+          const arrow = document.getElementById('guestDocsArrow');
+          function toggleCollapse(){
+            if(!collapse) return;
+            const isOpen = collapse.style.display !== 'none' && collapse.classList.contains('open');
+            const willOpen = !isOpen;
+            collapse.style.display = willOpen ? 'block' : 'none';
+            collapse.classList.toggle('open', willOpen);
+            if(header) header.setAttribute('aria-expanded', String(willOpen));
+            if(arrow) arrow.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+          }
+          if(header){
+            header.addEventListener('click', toggleCollapse);
+            header.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); toggleCollapse(); }});
+          }
+          // Initialize form logic
+          initForm();
+        });
+      })();
+    </script>
+  </body>
+</html>

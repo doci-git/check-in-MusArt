@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thank You</title>
+    <link rel="stylesheet" href="style.css?v=3.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Circular,-apple-system,BlinkMacSystemFont,Roboto,Helvetica Neue,sans-serif&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="icon" type="image/x-icon" href="N0-key.ico" />
+    <!-- Firebase SDKs needed by app.js -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="common.js?v=3.0"></script>
+    <style>
+      .thankyou-card {
+        text-align: center;
+        padding: 30px;
+      }
+      .thankyou-card .icon {
+        font-size: 64px;
+        color: var(--success);
+        margin-bottom: 16px;
+      }
+      .thankyou-card h1 {
+        margin-bottom: 8px;
+      }
+      .thankyou-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 18px;
+      }
+      .thankyou-note {
+        color: var(--text-secondary);
+        margin-top: 8px;
+      }
+      .btn-inline {
+        width: auto;
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .code-card {
+        margin-top: 16px;
+        padding: 22px;
+        text-align: center;
+      }
+      .code-title {
+        font-weight: 800;
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+        color: var(--accent);
+      }
+      .code-row {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: center;
+      }
+      .code-value {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        background: linear-gradient(
+          180deg,
+          rgba(40, 40, 40, 0.9),
+          rgba(30, 30, 30, 0.9)
+        );
+        border: 2px solid var(--accent);
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 2.4rem;
+        letter-spacing: 0.08em;
+        color: var(--text-primary);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        min-width: 220px;
+        text-align: center;
+      }
+      /* Extra hard-disable styling for buttons if needed */
+      .force-disabled{ pointer-events:none !important; opacity:0.6; }
+      /* Prominent banner when time-window blocks access */
+      .time-block-banner{
+        margin-top: 12px;
+        padding: 12px 16px;
+        background: rgba(255,90,95,0.12);
+        border: 1px solid var(--primary);
+        color: var(--text-primary);
+        border-radius: 10px;
+        text-align: center;
+      }
+      .time-block-banner i{ color: var(--primary); margin-right: 8px; }
+      
+    </style>
+  </head>
+  <body>
+    <div id="expiredOverlayThanks" class="expired-overlay hidden">
+      <i class="fas fa-shield-alt" style="font-size: 4rem; margin-bottom: 20px; color: #ff5a5f"></i>
+      <h2>Access Expired</h2>
+      <p>The access window set by the admin has expired. Please contact support or request a new access window.</p>
+      <a class="btn btn-secondary" href="index.html"><i class="fas fa-home"></i> Back to Home</a>
+    </div>
+    <div class="container">
+      <div class="card thankyou-card">
+        <!-- <div class="icon"><i class="fas fa-check-circle"></i></div> -->
+        <h1>Thank you!</h1>
+        <p>Your documents have been submitted successfully.</p>
+        <p class="thankyou-note">check the video instruction below.</p>
+      </div>
+
+      <div class="card code-card">
+        <div class="video-container">
+          <video controls onloadstart="this.volume=0.5">
+            <source src="check-in42.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+
+      <!-- Door Controls moved here -->
+      <div class="card fade-in" id="doorControlsCard">
+        <div class="header">
+          <h2 class="logo" style="margin-top: 0">Door Access</h2>
+        </div>
+        <div id="thanksTimeInfo" class="thankyou-note" style="margin-top:-6px; text-align:center;">
+          Loading access window...
+        </div>
+        <div id="controlPanel" class="control-panel">
+          <div class="door-control fade-in">
+            <h3><i class="fas fa-building"></i> Main Entrance Door</h3>
+            <button id="MainDoor" class="btn">
+              <i class="fas fa-key"></i> Unlock Main Door
+            </button>
+          </div>
+
+          <div class="door-control fade-in">
+            <h3><i class="fas fa-home"></i> Apartment Door</h3>
+            <button id="AptDoor" class="btn">
+              <i class="fas fa-key"></i> Unlock Apartment Door
+            </button>
+          </div>
+
+          <div
+            id="ExtraDoor1Container"
+            class="door-control fade-in"
+            style="display: none"
+          >
+            <h3><i class="fas fa-door-open"></i> Extra Door 1</h3>
+            <button id="ExtraDoor1" class="btn">
+              <i class="fas fa-key"></i> Unlock Extra Door 1
+            </button>
+          </div>
+
+          <div
+            id="ExtraDoor2Container"
+            class="door-control fade-in"
+            style="display: none"
+          >
+            <h3><i class="fas fa-door-open"></i> Extra Door 2</h3>
+            <button id="ExtraDoor2" class="btn">
+              <i class="fas fa-key"></i> Unlock Extra Door 2
+            </button>
+          </div>
+        </div>
+        <!-- Inline warning banner shown when outside allowed time window -->
+        <div id="timeBlockBanner" class="time-block-banner hidden">
+          <i class="fas fa-clock"></i>
+          Access allowed only during the configured time window.
+        </div>
+      </div>
+
+      <!-- Popups required by app.js -->
+      <div id="popup-MainDoor" class="popup">
+        <div class="popup-content">
+          <h2><i class="fas fa-building"></i> Main Door</h2>
+          <p id="popup-text-MainDoor"></p>
+          <button class="btn" onclick="closePopup('MainDoor')">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      </div>
+
+      <div id="popup-AptDoor" class="popup">
+        <div class="popup-content">
+          <h2><i class="fas fa-home"></i> Apartment Door</h2>
+          <p id="popup-text-AptDoor"></p>
+          <button class="btn" onclick="closePopup('AptDoor')">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      </div>
+
+      <div id="popup-ExtraDoor1" class="popup">
+        <div class="popup-content">
+          <h2><i class="fas fa-door-open"></i> Extra Door 1</h2>
+          <p id="popup-text-ExtraDoor1"></p>
+          <button class="btn" onclick="closePopup('ExtraDoor1')">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      </div>
+
+      <div id="popup-ExtraDoor2" class="popup">
+        <div class="popup-content">
+          <h2><i class="fas fa-door-open"></i> Extra Door 2</h2>
+          <p id="popup-text-ExtraDoor2"></p>
+          <button class="btn" onclick="closePopup('ExtraDoor2')">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      </div>
+
+      <div id="confirmationPopup" class="popup">
+        <div class="popup-content">
+          <h2><i class="fas fa-question-circle"></i> Confirm Action</h2>
+          <p id="confirmationMessage">
+            Are you sure you want to unlock this door?
+          </p>
+          <button id="confirmYes" class="btn">Yes, unlock</button>
+          <br /><br />
+          <button id="confirmNo" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+
+      <div class="warning-box" id="warning-box">
+        <h5><i class="fas fa-exclamation-triangle"></i> Limited Access</h5>
+        <p>
+          Each button can be used a maximum of <strong>2 times</strong>. Please
+          use it only for check-in. <br /><br />
+          Access will automatically expire 24 hours.
+        </p>
+      </div>
+
+      <div class="">
+        <div class="contact-section">
+          <h3>Need Assistance?</h3>
+          <p>Contact us directly for support</p>
+          <a
+            class="contact-btn"
+            href="https://api.whatsapp.com/send?phone=+393898883634&text=Hi, I need assistance with my check-in"
+          >
+            <i class="fab fa-whatsapp"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js?v=3.0"></script>
+    <script>
+      // Ensure controls are visible on this page without code form
+      window.addEventListener("load", function () {
+        if (window.showControlPanel) {
+          try {
+            showControlPanel();
+          } catch (e) {}
+        } else {
+          var cp = document.getElementById("controlPanel");
+          if (cp) cp.style.display = "block";
+        }
+      });
+    </script>
+    <script>
+      // Enforce session duration and daily time window from Admin settings
+      (function(){
+        var countdownEl;
+        function setDoorButtonsDisabled(disabled){
+          var ids=['MainDoor','AptDoor','ExtraDoor1','ExtraDoor2'];
+          for(var i=0;i<ids.length;i++){
+            var b=document.getElementById(ids[i]);
+            if(b){
+              b.disabled = !!disabled;
+              if (disabled){
+                b.classList.add('force-disabled');
+                b.setAttribute('aria-disabled','true');
+              } else {
+                b.classList.remove('force-disabled');
+                b.removeAttribute('aria-disabled');
+              }
+            }
+          }
+        }
+        function ensureCountdownEl(){
+          if (!countdownEl){
+            countdownEl = document.createElement('div');
+            countdownEl.style.cssText='text-align:center;margin-top:8px;color:var(--text-secondary)';
+            var card = document.getElementById('doorControlsCard');
+            if(card) card.appendChild(countdownEl);
+          }
+        }
+        function showOverlay(msg){
+          var ov=document.getElementById('expiredOverlayThanks');
+          if(ov){
+            var p=ov.querySelector('p'); if(p && msg) p.textContent = msg;
+            ov.classList.remove('hidden');
+          }
+        }
+        function hideOverlay(){ var ov=document.getElementById('expiredOverlayThanks'); if(ov) ov.classList.add('hidden'); }
+        function hideControls(){ var cp=document.getElementById('controlPanel'); if(cp){ cp.classList.add('hidden'); cp.style.display='none'; } }
+        function showControls(){ var cp=document.getElementById('controlPanel'); if(cp){ cp.classList.remove('hidden'); cp.style.display='block'; } }
+
+        var durationMin = 0;
+        var timeEnabled = false;
+        var startMin = null, endMin = null;
+
+        function fmtMin(m){
+          if(m===null||m===undefined||isNaN(m)) return '--:--';
+          var hh = Math.floor(m/60), mm = m%60;
+          return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+        }
+
+        function updateThanksTimeInfo(){
+          var el = document.getElementById('thanksTimeInfo');
+          if(!el) return;
+          if(!timeEnabled){
+            el.textContent = 'Allowed: Any time';
+            return;
+          }
+          if (startMin === endMin) {
+            el.textContent = 'Allowed: Any time';
+            return;
+          }
+          var wraps = (startMin!==null && endMin!==null && startMin> endMin);
+          el.textContent = 'Allowed today: ' + fmtMin(startMin) + ' – ' + fmtMin(endMin) + (wraps ? ' (overnight)' : '');
+        }
+
+        function loadLocalSettings(){
+          try{
+            var te = localStorage.getItem('thanks_time_enabled');
+            if (te !== null) timeEnabled = !!Number(te);
+            var ss = localStorage.getItem('thanks_allowed_start');
+            var ee = localStorage.getItem('thanks_allowed_end');
+            if (typeof ss === 'string') startMin = parseHHMM(ss);
+            if (typeof ee === 'string') endMin = parseHHMM(ee);
+            var dm = parseInt(localStorage.getItem('thanks_duration_minutes')||'0',10);
+            if (!isNaN(dm)) durationMin = dm;
+            updateThanksTimeInfo();
+          }catch(_){ }
+        }
+
+        // parseHHMM and inRange are provided by common.js
+
+        // Override app.js isCheckinTime so button state and confirmation checks
+        // also honor the Thanks page daily time window
+        function overrideIsCheckinTime(){
+          try {
+            window.isCheckinTime = function(){
+              if(!timeEnabled) return true;
+              var d = new Date();
+              var nm = d.getHours()*60 + d.getMinutes();
+              return inRange(nm, startMin, endMin);
+            };
+          } catch(e) { /* ignore */ }
+        }
+
+        function refreshDoorButtons(){
+          if (typeof window.updateButtonState === 'function'){
+            var ids=['MainDoor','AptDoor','ExtraDoor1','ExtraDoor2'];
+            for (var i=0;i<ids.length;i++){
+              try { window.updateButtonState({button_id: ids[i]}); } catch(e){}
+            }
+          }
+        }
+
+        function isAllowedNow(){
+          if(!timeEnabled) return true;
+          var d = new Date();
+          var nm = d.getHours()*60 + d.getMinutes();
+          return inRange(nm, startMin, endMin);
+        }
+
+        function attachButtonGuards(){
+          var ids=['MainDoor','AptDoor','ExtraDoor1','ExtraDoor2'];
+          for (var i=0;i<ids.length;i++){
+            var b=document.getElementById(ids[i]);
+            if(!b) continue;
+            if (b.dataset.timeGuarded === '1') continue;
+            var guard=function(e){
+              if(!isAllowedNow()){
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                try{ if(window.showNotification) showNotification('Access allowed only during the configured time window','warning'); }catch(_){ }
+                return false;
+              }
+            };
+            b.addEventListener('click', guard, true);
+            b.addEventListener('pointerdown', guard, true);
+            b.addEventListener('touchstart', guard, true);
+            b.dataset.timeGuarded = '1';
+          }
+        }
+
+        function showTimeBlockBanner(msg){
+          var b=document.getElementById('timeBlockBanner');
+          if(!b) return;
+          if(msg) b.innerHTML = '<i class="fas fa-clock"></i> ' + msg;
+          b.classList.remove('hidden');
+        }
+        function hideTimeBlockBanner(){
+          var b=document.getElementById('timeBlockBanner');
+          if(b) b.classList.add('hidden');
+        }
+
+        function gate(){
+          var key='thanks_session_start_ts';
+          var start = Number(sessionStorage.getItem(key));
+          if(!start){ start=Date.now(); sessionStorage.setItem(key,String(start)); }
+          var now = Date.now();
+
+          // Force allow window after admin reset
+          var forceKey='thanks_force_allow_until';
+          var allowUntil = Number(sessionStorage.getItem(forceKey)) || 0;
+          if (allowUntil > now) {
+            hideOverlay(); showControls(); setDoorButtonsDisabled(false);
+            ensureCountdownEl();
+            var leftFA = allowUntil - now;
+            var mFA = Math.floor(leftFA/60000), sFA=Math.floor((leftFA%60000)/1000);
+            countdownEl.textContent = 'Access temporarily restored: ' + String(mFA).padStart(2,'0') + ':' + String(sFA).padStart(2,'0');
+            return;
+          }
+
+          // Duration gate
+          var durationOk = true, left=0;
+          if(durationMin && durationMin>0){
+            var expires = start + durationMin*60*1000;
+            left = Math.max(0, expires-now);
+            durationOk = left > 0;
+          }
+
+          // Time window gate
+          var timeOk = true;
+          if(timeEnabled){
+            var d = new Date();
+            var nm = d.getHours()*60 + d.getMinutes();
+            timeOk = inRange(nm, startMin, endMin);
+          }
+
+          if(!durationOk){
+            // Hard-expired session: keep current overlay behavior and disable buttons too
+            setDoorButtonsDisabled(true);
+            hideControls();
+            showOverlay('Access time has expired. Please contact support.');
+            hideTimeBlockBanner();
+            if(countdownEl) countdownEl.textContent='';
+            return;
+          }
+          if(!timeOk){
+            // Outside allowed daily window: keep controls visible but disable buttons and show inline info
+            hideOverlay();
+            showControls();
+            setDoorButtonsDisabled(true);
+            ensureCountdownEl();
+            var msg='Access allowed between ' + (startMin!==null?String(Math.floor(startMin/60)).padStart(2,'0')+':'+String(startMin%60).padStart(2,'0'):'--:--') + ' and ' + (endMin!==null?String(Math.floor(endMin/60)).padStart(2,'0')+':'+String(endMin%60).padStart(2,'0'):'--:--');
+            countdownEl.textContent = msg;
+            showTimeBlockBanner(msg);
+            overrideIsCheckinTime();
+            refreshDoorButtons();
+            return;
+          }
+
+          // All good
+          hideOverlay(); showControls(); setDoorButtonsDisabled(false);
+          overrideIsCheckinTime();
+          refreshDoorButtons();
+          hideTimeBlockBanner();
+          if(durationMin && durationMin>0){
+            ensureCountdownEl();
+            var m = Math.floor(left/60000), s=Math.floor((left%60000)/1000);
+            countdownEl.textContent = 'Access expires in ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+          } else if (countdownEl) countdownEl.textContent='';
+        }
+
+        function startLoops(){
+          gate();
+          setInterval(gate, 1000);
+          attachButtonGuards();
+        }
+
+        try{
+          if(window.firebase && firebase.database){
+            var ref=firebase.database().ref('settings');
+            ref.on('value', function(snap){
+              var v=snap.val()||{};
+              durationMin = parseInt(v.thanks_duration_minutes,10)||0;
+              // test override
+              try { var usp=new URLSearchParams(location.search); var ov=parseInt(usp.get('dur'),10); if(!isNaN(ov)) durationMin=ov; } catch(e) {}
+              timeEnabled = !!Number(v.thanks_time_enabled||0);
+              startMin = parseHHMM(v.thanks_allowed_start);
+              endMin = parseHHMM(v.thanks_allowed_end);
+              // persist for offline
+              try{
+                localStorage.setItem('thanks_duration_minutes', String(durationMin||0));
+                if (v.thanks_allowed_start) localStorage.setItem('thanks_allowed_start', v.thanks_allowed_start);
+                if (v.thanks_allowed_end) localStorage.setItem('thanks_allowed_end', v.thanks_allowed_end);
+                localStorage.setItem('thanks_time_enabled', String(timeEnabled?1:0));
+              }catch(_){ }
+              updateThanksTimeInfo();
+              overrideIsCheckinTime();
+              refreshDoorButtons();
+              attachButtonGuards();
+              // Detect admin reset to restore access immediately
+              var resetVer = Number(v.session_reset_version || 0);
+              var seen = Number(sessionStorage.getItem('thanks_reset_seen') || 0);
+              if (resetVer && resetVer !== seen) {
+                sessionStorage.setItem('thanks_reset_seen', String(resetVer));
+                sessionStorage.setItem('thanks_session_start_ts', String(Date.now()));
+                // Grant temporary override: allow for at least 3 minutes or full duration if set
+                var minutes = durationMin > 0 ? durationMin : 3;
+                var until = Date.now() + minutes*60*1000;
+                sessionStorage.setItem('thanks_force_allow_until', String(until));
+                hideOverlay(); showControls();
+              }
+              gate();
+            });
+            startLoops();
+          }
+        }catch(e){ /* ignore */ }
+        // apply any locally cached settings before firebase resolves
+        loadLocalSettings();
+        gate();
+      })();
+    </script>
+  </body>
+</html>
